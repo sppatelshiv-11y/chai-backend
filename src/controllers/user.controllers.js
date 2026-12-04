@@ -91,7 +91,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
         return { accessToken, refreshToken };
 
     } catch (error) {
-        if (error instanceof ApiError) {
+        if (error instanceof ApiError){
             throw error;
         }
 
@@ -321,7 +321,7 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
     }
 
     const user = await User.findByIdAndUpdate(
-        req.user?.id,
+        req.user?._id,
         {
             $set: {
                 coverImage: coverImage.url
