@@ -1,6 +1,6 @@
 import mongoose, {Schema} from "mongoose"
 
-const subscriptionSchem = new Schema ({
+const subscriptionSchema = new Schema ({
     subscriber:{
          type: Schema.Types.ObjectId, /// one who is subscrbing 
             ref:"user"
