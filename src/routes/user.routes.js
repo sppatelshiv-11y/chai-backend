@@ -1,18 +1,26 @@
-
+ 
 import { Router } from "express";
 
 import {
     logoutUser,
     registerUser,
-    loginUser,refreshAccessToken
+    loginUser,
+    refreshAccessToken,
+    changeCurrentPassword,
+    getCurrentUser,
+    updateCurrentAvatar,
+    updateUserCoverImage,
+    getUserChannelProfile,
+    getWatchHistory,
+    updateAccount
 } from "../controllers/user.controllers.js";
- 
+
 import { upload } from "../middlewares/multer.middlewares.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-// Register route
+// Register
 router.route("/register").post(
     upload.fields([
         { name: "avatar", maxCount: 1 },
@@ -21,14 +29,42 @@ router.route("/register").post(
     registerUser
 );
 
-// Login route
+// Login
 router.route("/login").post(loginUser);
 
-// Secured logout route
+// Logout
 router.route("/logout").post(verifyJWT, logoutUser);
+
+// Refresh Token
 router.route("/refresh-token").post(refreshAccessToken);
-router.route("/change-password").post(verifyJWT, changepassworduser);
+
+// Change Password
+router.route("/change-password").post(verifyJWT, changeCurrentPassword);
+
+// Current User
 router.route("/current-user").get(verifyJWT, getCurrentUser);
-router.route("/update-account")
+
+// Update Account
+router.route("/update-account").patch(verifyJWT, updateAccount);
+
+// Update Avatar
+router.route("/update-avatar").patch(
+    verifyJWT,
+    upload.single("avatar"),
+    updateCurrentAvatar
+);
+
+// Update Cover Image
+router.route("/coverImage").patch(
+    verifyJWT,
+    upload.single("coverImage"),
+    updateUserCoverImage
+);
+
+// Channel Profile
+router.route("/c/:username").get(verifyJWT, getUserChannelProfile);
+
+// Watch History
+router.route("/watch-history").get(verifyJWT, getWatchHistory);
 
 export default router;
