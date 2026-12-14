@@ -421,8 +421,48 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
                         $match:{
                             _id: new mongoose .types.ObjectId(req.user._id)
                         }
+                    },
+                    {
+                        $lookup:{
+                          from: "videos",
+                          localField: "watchHistory",
+                          foreignField: "_id",
+                          as: "watchhistoryVideos",
+                          pipeline:[
+                            {
+                                $lookup:{
+                                    from: "users",
+                                    localField: "owner",
+                                    foreignField: "_id",
+                                    as: "owner",
+                                    pipeline:  [
+                                        {
+                                            $project: {
+                                                fullName: 1,
+                                                username: 1,
+                                                avatar: 1
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                $addFields:{
+                                    owner: {
+                                          $first: "$owner"
+                                          
+                                    }
+                                }
+                            }
+                          ]  
+                        }
                     }
                 ])
+
+                return res.status(2000)
+                .json(new ApiResponse(200,user[0].getWatchHistory,
+                    "watch history fetched sucessfully"
+                ))
    })
 
 export {
